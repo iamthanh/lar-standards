@@ -44,7 +44,7 @@ adoption/        per-repo kits: the CI file and AGENTS.md tail a repo starts fro
 .github/workflows/
   python-ci.yml  reusable (workflow_call) — called by the Python repos
   rust-ci.yml    reusable (workflow_call) — called by lar-probability-engine
-  node-ci.yml    reusable (workflow_call) — called by lar-ui
+  node-ci.yml    reusable (workflow_call) — for lar-ui, which still inlines its own jobs
 scripts/
   sync-standards.sh   pull canonical config into a consuming repo
   check-drift.sh      the same comparison CI runs, locally

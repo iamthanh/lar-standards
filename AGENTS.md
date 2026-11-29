@@ -227,10 +227,9 @@ generated from it by `scripts/sync-standards.sh`.
 `standards/`, cut a tag, then run `scripts/sync-standards.sh --ref <tag>` in
 each consuming repo. Never edit a vendored copy downstream.
 
-**Before adding a rule, measure it.** Every number in `standards/python.md` came
-from running the candidate ruleset against all three Python repos and counting
-what survived `ruff format` and `ruff check --fix`. A rule whose blast radius
-has not been measured does not go in the `select` list.
+**Before adding a rule, measure it.** Run the candidate ruleset against every
+Python repo and count what survives `ruff format` and `ruff check --fix`. A rule
+whose blast radius has not been measured does not go in the `select` list.
 
 **Tags are never moved**: every change is a new `vN`, so a pin always means
 the same files, and each consumer moves its pin in its own commit. The current
