@@ -1,4 +1,4 @@
-# Replaces lar-ui's inlined workflow once v5 is tagged.
+# lar-ui CI. Replace <tag> with the current lar-standards tag.
 name: CI
 
 on:
@@ -13,11 +13,11 @@ concurrency:
 
 jobs:
   ci:
-    uses: iamthanh/lar-standards/.github/workflows/node-ci.yml@v5
+    uses: iamthanh/lar-standards/.github/workflows/node-ci.yml@<tag>
     with:
-      # "changed" while the eslint backlog exists (83 errors across 28 files at
-      # last count). Switch to "all" when it reaches zero.
+      # "changed" while the repo has ESLint errors outstanding. Switch to "all"
+      # when they reach zero.
       lint-scope: 'changed'
-      standards-ref: 'v5'
+      standards-ref: '<tag>'
     secrets:
       ci-token: ${{ secrets.LAR_CI_TOKEN }}

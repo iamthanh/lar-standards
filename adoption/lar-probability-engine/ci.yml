@@ -1,6 +1,5 @@
-# Replaces the existing .github/workflows/ci.yml, which already does the right
-# things -- this just moves the definition to the shared one so a fix lands
-# everywhere at once, and adds the standards drift check.
+# lar-probability-engine CI. Replace <tag> with the current lar-standards tag.
+# The shared definition means a fix to the Rust gate lands everywhere at once.
 name: CI
 
 on:
@@ -15,11 +14,12 @@ concurrency:
 
 jobs:
   ci:
-    uses: iamthanh/lar-standards/.github/workflows/rust-ci.yml@v4
+    uses: iamthanh/lar-standards/.github/workflows/rust-ci.yml@<tag>
     with:
       # Passed explicitly so the pinned tag above and the tag the drift job
       # compares against cannot silently disagree.
-      standards-ref: 'v4'
+      standards-ref: '<tag>'
     secrets:
-      # Needed by the drift job, which reads the private lar-standards repo.
+      # Optional for the drift job (lar-standards is public); used for the
+      # higher rate limit when present.
       ci-token: ${{ secrets.LAR_CI_TOKEN }}

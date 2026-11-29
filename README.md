@@ -1,28 +1,21 @@
 # lar-standards
 
-Canonical code standards for the seven LAR repos: `lunar-alpha-research`,
+Canonical code standards for the eight LAR repos: `lunar-alpha-research`,
 `lar-conditions`, `lar-probability-scoring`, `lar-probability-engine`,
-`lar-ingestion`, `lar-utils` and `lar-ui`.
+`lar-ingestion`, `lar-utils`, `lar-strategy-evaluation` and `lar-ui`.
 
 One source of truth for lint config, CI, and the instructions agents read
 before they write code. Consuming repos vendor a copy and CI fails if the copy
 drifts.
 
-## Why this exists
+## What it is for
 
-The five repos had drifted along every axis at once — four package layouts,
-three lint stacks (one of them running two formatters), two line widths, two
-Python floors, conflicting `asyncio_mode` settings, and four hand-rolled CI
-workflows. `lunar-alpha-research` alone configured mypy in three files with
-different settings, pytest in two, and pylint in three.
-
-None of that is the real problem. The real problem was that **no repo contained
-a single instruction for an agent writing code in it** — no `CLAUDE.md`, no
-`CONTRIBUTING.md`, no `.editorconfig`. Every session started cold and inferred
-conventions from whichever file it opened first. The tell is in the numbers:
-`from __future__ import annotations` sits at 250/530, 99/244 and 31/60 files
-across the three Python repos — a coin flip in all three, which is exactly what
-"nobody was ever told" looks like.
+Every LAR repo formats, lints and gates its code the same way, and every repo's
+`AGENTS.md` opens with the same instructions for an agent writing code in it.
+This repo holds the one copy of each: the lint and editor config, the reusable
+CI workflows that gate on it, and the shared instruction block. A consuming
+repo vendors them at a pinned tag, and its CI fails if the vendored copy
+differs from that tag.
 
 ## The model
 
@@ -47,6 +40,7 @@ is the small residue that genuinely needs judgment.
 config/          canonical ruff.toml, mypy.ini, .editorconfig  (vendored downstream)
 agent/           AGENTS.shared.md — the block every repo's AGENTS.md contains
 standards/       the written standards: python, rust, review checklist
+adoption/        per-repo kits: the CI file and AGENTS.md tail a repo starts from
 .github/workflows/
   python-ci.yml  reusable (workflow_call) — called by the Python repos
   rust-ci.yml    reusable (workflow_call) — called by lar-probability-engine
@@ -58,10 +52,12 @@ scripts/
 
 ## Adopting this in a repo
 
+`<tag>` below is the current tag (see "Changing a standard" for how to find it).
+
 ```bash
 # from the consuming repo's root
-curl -fsSL https://raw.githubusercontent.com/iamthanh/lar-standards/v4/scripts/sync-standards.sh \
-  | bash -s -- --ref v4 --target .
+curl -fsSL https://raw.githubusercontent.com/iamthanh/lar-standards/<tag>/scripts/sync-standards.sh \
+  | bash -s -- --ref <tag> --target .
 ```
 
 Then replace the repo's CI with a call to the reusable workflow:
@@ -79,13 +75,13 @@ concurrency:
 
 jobs:
   ci:
-    uses: iamthanh/lar-standards/.github/workflows/python-ci.yml@v4
+    uses: iamthanh/lar-standards/.github/workflows/python-ci.yml@<tag>
     with:
       python-versions: '["3.12", "3.13"]'
       install: 'pip install -e ".[dev]"'
       # Match this to the tag pinned above. Passing it explicitly keeps the
       # workflow you run and the standards you are compared against in step.
-      standards-ref: 'v4'
+      standards-ref: '<tag>'
     secrets:
       ci-token: ${{ secrets.LAR_CI_TOKEN }}
 ```
@@ -97,17 +93,21 @@ Two configs for one tool is the failure mode this repo exists to end.
 ## Changing a standard
 
 1. Edit here. Never edit a vendored copy — the drift job will fail it.
-2. Cut a tag (`v5`, `v6`, ...). Consuming repos pin to the tag.
+2. Cut the next tag: one more than the highest `vN`. Consuming repos pin to the
+   tag.
 3. Run `scripts/sync-standards.sh --ref <tag>` in each consumer and commit.
 
-Moving the current tag is allowed for additive, non-breaking changes. Anything
-that turns previously-passing code red gets a new major tag so repos can adopt
-on their own schedule.
+**Tags are never moved.** Every change, however small, is a new `vN`, so a pin
+always means the same files. Each consumer moves its pin to the new tag in its
+own commit, on its own schedule.
 
-**The current tag is `v4`.** `v1` required credentials this repo no longer
-needs, `v2` predates the move from `CLAUDE.md` to `AGENTS.md`, and `v3` was cut
-against the wrong commit and has been deleted. Each got a new tag rather than
-having an old one moved, which is the rule above applied to itself.
+**The current tag is the highest `vN` tag**:
+
+```bash
+git ls-remote --tags git@github.com:iamthanh/lar-standards.git 'v*'
+```
+
+A consumer's own pin is the `standards-ref` in its CI workflow.
 
 ## Why AGENTS.md
 

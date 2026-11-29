@@ -9,29 +9,31 @@
 
 ## The LAR repo map
 
-Seven repos. Put code where it belongs; the seams are deliberate and were paid
+Eight repos. Put code where it belongs; the seams are deliberate and were paid
 for with extraction work.
 
 | Repo | Owns | Language |
 |---|---|---|
 | `lunar-alpha-research` | The application: ingestion orchestration, backtesting, trade engine, jobs/workers, HTTP API. Depends on the libraries below. | Python 3.13 |
-| `lar-conditions` | Condition definitions, evaluation, classification, encoding. The BLAKE2b -> 0..255 encoding contract is **frozen**. | Python 3.12 |
-| `lar-probability-scoring` | Probability scoring engine, scoring constants, weight profiles, scoring CLI, scores worker, scoring HTTP API. | Python 3.12 |
+| `lar-conditions` | Condition definitions, evaluation, classification, encoding, and the `condition_registry` table. The BLAKE2b -> 0..255 encoding contract is **frozen**. | Python 3.12 |
+| `lar-probability-scoring` | Probability scoring, its constants and weight profiles, the scoring CLI and HTTP API, the walk-forward backtest and the strategy selector. | Python 3.12 |
 | `lar-probability-engine` | Performance-critical probability computation. | Rust |
 | `lar-ingestion` | Market data ingestion. | Python 3.12 |
 | `lar-utils` | Shared Python helpers used across the repos above. | Python |
+| `lar-strategy-evaluation` | Grades what scoring measured, from the files `lar-probability-scoring` writes and never from its code. | Python 3.12 |
 | `lar-ui` | The React frontend. Consumes the HTTP APIs the app and libraries expose. | TypeScript / React |
 
-Two of these are mid-migration, and assuming they are finished is a way to put
-code in the wrong place:
+Two of these are easy to misjudge, and misjudging them puts code in the
+wrong place:
 
 - **`lar-ui` is not yet the only frontend.** `lunar-alpha-research` still ships
-  ~148 files under `ui/`. New frontend work goes to `lar-ui`; do not extend the
-  copy still sitting in the application.
-- **`lar-utils` is consumed by one repo so far.** `lar-probability-scoring`
-  pins it at `v0.2.0`; nothing else declares it. Do not assume a helper is
-  available from it -- check the consuming repo's `pyproject.toml` first, and if
-  you add the dependency, that is its own commit with its own reason.
+  146 files under `ui/`, frozen until a follow-up deletes them. New frontend work
+  goes to `lar-ui`; do not extend the copy still sitting in the application.
+- **`lar-utils` is consumed by four repos**: `lunar-alpha-research`,
+  `lar-probability-scoring`, `lar-conditions` and `lar-ingestion`, each pinned to
+  its own tag. Do not assume a helper is available from it -- check the
+  consuming repo's `pyproject.toml` pin first, and if you add the dependency to
+  another repo, that is its own commit with its own reason.
 
 **Dependency direction is one-way**: `lunar-alpha-research` depends on the
 libraries; the libraries may depend on `lar-utils`. Nothing may import from
@@ -154,10 +156,12 @@ change** and must be called out explicitly in the PR body:
 
 - **Postgres tables** shared between the app and the libraries: `jobs`,
   `workers`, `pipeline_configs`, `live_trading_pipeline_profiles`,
-  `probabilities_runs`, `pipeline_settings`.
+  `probabilities_runs`, `pipeline_settings`, and `condition_registry`, which
+  `lar-conditions` owns and `lunar-alpha-research` and `lar-probability-engine`
+  depend on.
 - **Parquet layout** for probability results and scores.
-- **Job types and queue names** (e.g. `probabilities-scores-generation` on the
-  `scores` queue).
+- **Job types and queue names** (e.g. `probabilities-v2-results-generation` on
+  the `probabilities` queue).
 - **The condition encoding contract** in `lar-conditions` -- frozen. Changing it
   silently invalidates every probability parquet already mined.
 - **A package's `__all__`** -- the names other repos import.
@@ -175,6 +179,15 @@ Bumping a pin is its own commit with its own reason. For local development,
 
 ## Commits and PRs
 
+- **Never commit or push to `main`. Ever.** Every change an AI agent makes goes
+  on a branch and opens a **draft PR** -- one-line fixes, documentation and
+  config included. The PR is where a change is reviewed before it reaches main,
+  and an agent's work is exactly the kind that most needs that step. Merging a
+  PR, and marking a draft ready for review, are the human's call, not the
+  agent's.
+- **Push the branch explicitly.** `git switch -c <branch> origin/main` sets the
+  branch's upstream to `origin/main`, so a bare `git push` can aim at main. Use
+  `git push -u origin <branch>` the first time.
 - Commit subjects are **imperative and specific about the behaviour change**,
   not the mechanism. Match the existing log: "Stop casting tradables_config_id
   to uuid in signal_candidates queries", not "fix bug" or "update queries.py".
@@ -219,7 +232,7 @@ from running the candidate ruleset against all three Python repos and counting
 what survived `ruff format` and `ruff check --fix`. A rule whose blast radius
 has not been measured does not go in the `select` list.
 
-**Backwards compatibility**: moving the current tag is fine for additive
-changes. Anything that turns previously-passing code red needs a new major tag.
-The current tag is `v2`; `v1` is broken (its drift job could not authenticate to
-this private repo) and must not be referenced.
+**Tags are never moved**: every change is a new `vN`, so a pin always means
+the same files, and each consumer moves its pin in its own commit. The current
+tag is the highest `vN` tag; see "Changing a standard" in
+`README.md`.

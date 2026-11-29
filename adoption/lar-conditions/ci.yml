@@ -1,11 +1,7 @@
-# Replaces the existing hand-rolled .github/workflows/ci.yml.
+# lar-conditions CI. Replace <tag> with the current lar-standards tag.
 #
-# Changes from what is there today:
-#   - Adds the style gate (there was none; ruff was configured in pyproject.toml
-#     but nothing ever ran it).
-#   - Adds a 3.13 leg. This library is consumed by a 3.13 application but was
-#     only ever tested on 3.12.
-#   - Keeps the TA-Lib C build, which apt cannot provide.
+#   - 3.12 and 3.13: the library is consumed by a 3.13 application.
+#   - needs-talib builds the TA-Lib C library, which apt cannot provide.
 name: CI
 
 on:
@@ -20,11 +16,11 @@ concurrency:
 
 jobs:
   ci:
-    uses: iamthanh/lar-standards/.github/workflows/python-ci.yml@v4
+    uses: iamthanh/lar-standards/.github/workflows/python-ci.yml@<tag>
     with:
       # Passed explicitly so the pinned tag above and the tag the drift job
       # compares against cannot silently disagree.
-      standards-ref: 'v4'
+      standards-ref: '<tag>'
       python-versions: '["3.12", "3.13"]'
       install: 'pip install -e ".[dev]"'
       test-command: 'python -m pytest tests/ -q'

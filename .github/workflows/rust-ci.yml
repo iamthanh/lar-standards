@@ -4,7 +4,9 @@
 #
 #   jobs:
 #     ci:
-#       uses: iamthanh/lar-standards/.github/workflows/rust-ci.yml@v4
+#       uses: iamthanh/lar-standards/.github/workflows/rust-ci.yml@<tag>
+#       with:
+#         standards-ref: '<tag>'
 #
 # Unlike the Python gate, this one is whole-repo: lar-probability-engine is
 # already green under it, so there is no backlog to phase in.
@@ -18,8 +20,11 @@ on:
         type: string
         default: 'cargo test --workspace --all-features'
       standards-ref:
+        # Required, no default: the tag the caller pins above, which only the
+        # caller knows.
+        description: 'Tag of lar-standards the vendored files must match.'
         type: string
-        default: 'v4'
+        required: true
     secrets:
       ci-token:
         description: 'PAT with read access to the private LAR repos. Optional: lar-standards is public.'

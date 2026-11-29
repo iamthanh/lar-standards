@@ -5,8 +5,9 @@
 #
 #   jobs:
 #     ci:
-#       uses: iamthanh/lar-standards/.github/workflows/python-ci.yml@v4
+#       uses: iamthanh/lar-standards/.github/workflows/python-ci.yml@<tag>
 #       with:
+#         standards-ref: '<tag>'
 #         python-versions: '["3.12", "3.13"]'
 #         install: 'pip install -e ".[dev]"'
 #       secrets:
@@ -36,9 +37,11 @@ on:
         type: boolean
         default: false
       standards-ref:
+        # Required, no default: the tag the caller pins above, which only the
+        # caller knows.
         description: 'Tag of lar-standards the vendored config must match.'
         type: string
-        default: 'v4'
+        required: true
     secrets:
       ci-token:
         description: 'PAT with read access to the private LAR repos.'
