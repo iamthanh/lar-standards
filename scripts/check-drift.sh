@@ -2,13 +2,13 @@
 # Check that a consuming repo's vendored standards match the canonical ones.
 # Same comparison CI performs, runnable locally before you push.
 #
-#   scripts/check-drift.sh [--ref v4] [--target .]
+#   scripts/check-drift.sh --ref <tag> [--target .]
 #
 # Exits non-zero on any drift, and prints the diff.
 
 set -uo pipefail
 
-REF="v4"
+REF=""
 TARGET="."
 STANDARDS_REPO="https://github.com/iamthanh/lar-standards.git"
 
@@ -20,6 +20,11 @@ while [ $# -gt 0 ]; do
         *) echo "unknown argument: $1" >&2; exit 2 ;;
     esac
 done
+
+# No default tag: a consumer is compared against the tag it pins, which only the
+# caller knows. The current tag is the highest vN in
+# `git ls-remote --tags https://github.com/iamthanh/lar-standards.git 'v*'`.
+[ -n "$REF" ] || { echo "--ref <tag> is required (the lar-standards tag to compare against)" >&2; exit 2; }
 
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
