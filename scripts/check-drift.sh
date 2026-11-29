@@ -12,10 +12,16 @@ REF=""
 TARGET="."
 STANDARDS_REPO="https://github.com/iamthanh/lar-standards.git"
 
+# A flag given last with no value is a usage error (exit 2), not an unbound $2
+# under `set -u` (exit 1).
+need_value() {
+    [ $# -ge 2 ] || { echo "$1 needs a value" >&2; exit 2; }
+}
+
 while [ $# -gt 0 ]; do
     case "$1" in
-        --ref)    REF="$2"; shift 2 ;;
-        --target) TARGET="$2"; shift 2 ;;
+        --ref)    need_value "$@"; REF="$2"; shift 2 ;;
+        --target) need_value "$@"; TARGET="$2"; shift 2 ;;
         -h|--help) sed -n '2,7p' "$0"; exit 0 ;;
         *) echo "unknown argument: $1" >&2; exit 2 ;;
     esac
