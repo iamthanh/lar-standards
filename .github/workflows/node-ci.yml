@@ -4,13 +4,12 @@
 #
 #   jobs:
 #     ci:
-#       uses: iamthanh/lar-standards/.github/workflows/node-ci.yml@v5
+#       uses: iamthanh/lar-standards/.github/workflows/node-ci.yml@<tag>
 #       with:
-#         standards-ref: 'v5'
+#         standards-ref: '<tag>'
 #
-# Lifted from the version lar-ui inlined, which said in its own header that the
-# drift job "is language-agnostic ... so it should move upstream unchanged".
-# It was right, and this is that move.
+# lar-ui still runs its own inlined copy of these jobs;
+# adoption/lar-ui/ci.yml is the call that replaces it.
 
 name: LAR Node CI
 
@@ -34,9 +33,11 @@ on:
         type: string
         default: 'changed'
       standards-ref:
+        # Required, no default: the tag the caller pins above, which only the
+        # caller knows.
         description: 'Tag of lar-standards the vendored files must match.'
         type: string
-        default: 'v5'
+        required: true
     secrets:
       ci-token:
         description: 'PAT with read access to the private LAR repos. Optional: lar-standards is public.'
