@@ -12,7 +12,7 @@ concurrency:
 
 jobs:
   # This repo ships no Python, but its config must be valid and its shell
-  # scripts must not be broken -- a bad ruff.toml here breaks all five repos.
+  # scripts must not be broken -- a bad ruff.toml here breaks every consuming repo.
   validate:
     runs-on: ubuntu-latest
     steps:
