@@ -58,10 +58,12 @@ scripts/
 
 ## Adopting this in a repo
 
+`<tag>` below is the current tag (see "Changing a standard" for how to find it).
+
 ```bash
 # from the consuming repo's root
-curl -fsSL https://raw.githubusercontent.com/iamthanh/lar-standards/v4/scripts/sync-standards.sh \
-  | bash -s -- --ref v4 --target .
+curl -fsSL https://raw.githubusercontent.com/iamthanh/lar-standards/<tag>/scripts/sync-standards.sh \
+  | bash -s -- --ref <tag> --target .
 ```
 
 Then replace the repo's CI with a call to the reusable workflow:
@@ -79,13 +81,13 @@ concurrency:
 
 jobs:
   ci:
-    uses: iamthanh/lar-standards/.github/workflows/python-ci.yml@v4
+    uses: iamthanh/lar-standards/.github/workflows/python-ci.yml@<tag>
     with:
       python-versions: '["3.12", "3.13"]'
       install: 'pip install -e ".[dev]"'
       # Match this to the tag pinned above. Passing it explicitly keeps the
       # workflow you run and the standards you are compared against in step.
-      standards-ref: 'v4'
+      standards-ref: '<tag>'
     secrets:
       ci-token: ${{ secrets.LAR_CI_TOKEN }}
 ```
@@ -104,10 +106,13 @@ Moving the current tag is allowed for additive, non-breaking changes. Anything
 that turns previously-passing code red gets a new major tag so repos can adopt
 on their own schedule.
 
-**The current tag is `v4`.** `v1` required credentials this repo no longer
-needs, `v2` predates the move from `CLAUDE.md` to `AGENTS.md`, and `v3` was cut
-against the wrong commit and has been deleted. Each got a new tag rather than
-having an old one moved, which is the rule above applied to itself.
+**The current tag is the highest `vN` tag**:
+
+```bash
+git ls-remote --tags git@github.com:iamthanh/lar-standards.git 'v*'
+```
+
+A consumer's own pin is the `standards-ref` in its CI workflow.
 
 ## Why AGENTS.md
 
