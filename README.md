@@ -1,8 +1,8 @@
 # lar-standards
 
-Canonical code standards for the seven LAR repos: `lunar-alpha-research`,
+Canonical code standards for the eight LAR repos: `lunar-alpha-research`,
 `lar-conditions`, `lar-probability-scoring`, `lar-probability-engine`,
-`lar-ingestion`, `lar-utils` and `lar-ui`.
+`lar-ingestion`, `lar-utils`, `lar-strategy-evaluation` and `lar-ui`.
 
 One source of truth for lint config, CI, and the instructions agents read
 before they write code. Consuming repos vendor a copy and CI fails if the copy
