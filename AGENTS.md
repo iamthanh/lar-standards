@@ -234,5 +234,5 @@ has not been measured does not go in the `select` list.
 
 **Backwards compatibility**: moving the current tag is fine for additive
 changes. Anything that turns previously-passing code red needs a new major tag.
-The current tag is `v2`; `v1` is broken (its drift job could not authenticate to
-this private repo) and must not be referenced.
+The current tag is the highest `vN` tag; see "Changing a standard" in
+`README.md`.

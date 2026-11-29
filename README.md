@@ -8,21 +8,14 @@ One source of truth for lint config, CI, and the instructions agents read
 before they write code. Consuming repos vendor a copy and CI fails if the copy
 drifts.
 
-## Why this exists
+## What it is for
 
-The five repos had drifted along every axis at once — four package layouts,
-three lint stacks (one of them running two formatters), two line widths, two
-Python floors, conflicting `asyncio_mode` settings, and four hand-rolled CI
-workflows. `lunar-alpha-research` alone configured mypy in three files with
-different settings, pytest in two, and pylint in three.
-
-None of that is the real problem. The real problem was that **no repo contained
-a single instruction for an agent writing code in it** — no `CLAUDE.md`, no
-`CONTRIBUTING.md`, no `.editorconfig`. Every session started cold and inferred
-conventions from whichever file it opened first. The tell is in the numbers:
-`from __future__ import annotations` sits at 250/530, 99/244 and 31/60 files
-across the three Python repos — a coin flip in all three, which is exactly what
-"nobody was ever told" looks like.
+Every LAR repo formats, lints and gates its code the same way, and every repo's
+`AGENTS.md` opens with the same instructions for an agent writing code in it.
+This repo holds the one copy of each: the lint and editor config, the reusable
+CI workflows that gate on it, and the shared instruction block. A consuming
+repo vendors them at a pinned tag, and its CI fails if the vendored copy
+differs from that tag.
 
 ## The model
 
@@ -47,6 +40,7 @@ is the small residue that genuinely needs judgment.
 config/          canonical ruff.toml, mypy.ini, .editorconfig  (vendored downstream)
 agent/           AGENTS.shared.md — the block every repo's AGENTS.md contains
 standards/       the written standards: python, rust, review checklist
+adoption/        per-repo kits: the CI file and AGENTS.md tail a repo starts from
 .github/workflows/
   python-ci.yml  reusable (workflow_call) — called by the Python repos
   rust-ci.yml    reusable (workflow_call) — called by lar-probability-engine
