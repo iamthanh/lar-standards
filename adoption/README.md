@@ -1,35 +1,31 @@
 # Adoption kits
 
-Per-repo material for the three repos that have not adopted yet. Each directory
-holds the repo-specific tail for its `AGENTS.md` and the CI file that replaces
-its hand-rolled workflow.
+Per-repo starting material for bringing a repo onto these standards. Each
+directory holds the CI file that replaces the repo's own workflow and, where the
+repo has one, the repo-specific tail for its `AGENTS.md`:
 
-`lunar-alpha-research` and `lar-probability-scoring` have already adopted, on
-branch `claude/ai-code-structure-guidelines-ela4u1`. Both now call the reusable
-workflow, and their `standards drift` and `style` jobs pass — so the pattern the
-three repos below are about to follow is proven, not theoretical.
+| Kit | Holds | Reusable workflow |
+|---|---|---|
+| `lar-conditions/` | `AGENTS.tail.md`, `ci.yml` | `python-ci.yml` |
+| `lar-ingestion/` | `AGENTS.tail.md`, `ci.yml` | `python-ci.yml` |
+| `lar-probability-engine/` | `AGENTS.tail.md`, `ci.yml` | `rust-ci.yml` |
+| `lar-ui/` | `ci.yml` | `node-ci.yml` |
+| `lar-utils/` | `ci.yml` | `python-ci.yml` |
 
-## The current tag is `v4`
+## Which tag
 
-Everything below pins `@v4`. **Do not use `v1`, `v2` or `v3`** — `v1`'s drift
-job hard-required a credential, `v2` predates the move to `AGENTS.md`, and `v3`
-was cut against the wrong commit and never carried the `AGENTS.md` work at all.
-`v4` is the current tag.
+`<tag>` below, and in every kit's `ci.yml`, is the current tag: the highest
+`vN` tag (see "Changing a standard" in the [top-level README](../README.md)).
+Replace it before committing.
 
-`main` may sit a commit or two ahead of `v4` with documentation-only changes.
-That is harmless: no file the drift job compares (`ruff.toml`, `mypy.ini`,
-`.editorconfig`, the shared block) ever references a tag, so docs drifting ahead
-cannot fail a consuming repo's build.
+`main` may sit a commit or two ahead of the current tag with
+documentation-only changes. That is harmless: no file the drift job compares
+(`ruff.toml`, `mypy.ini`, `.editorconfig`, the shared block) ever references a
+tag, so docs drifting ahead cannot fail a consuming repo's build.
 
 Consuming repos pin to a tag rather than `main` for the same reason the LAR
-repos already pin each other by tag or SHA: a moving reference turns an
-unrelated upstream edit into a surprise CI change.
-
-## Order
-
-Do `lar-ingestion` first. It is nearly empty, so it is the cheapest way to
-confirm the reusable workflow and the drift job actually work before pointing
-the big repos at them.
+repos pin each other by tag or SHA: a moving reference turns an unrelated
+upstream edit into a surprise CI change.
 
 ## Steps, per repo
 
@@ -37,21 +33,23 @@ the big repos at them.
 cd /path/to/<repo>
 
 # 1. Vendor the config, seed AGENTS.md, link CLAUDE.md -> AGENTS.md.
-curl -fsSL https://raw.githubusercontent.com/iamthanh/lar-standards/v4/scripts/sync-standards.sh \
-  | bash -s -- --ref v4 --target .
+curl -fsSL https://raw.githubusercontent.com/iamthanh/lar-standards/<tag>/scripts/sync-standards.sh \
+  | bash -s -- --ref <tag> --target .
 
-# 2. Append the repo-specific tail.
-curl -fsSL https://raw.githubusercontent.com/iamthanh/lar-standards/v4/adoption/<repo>/AGENTS.tail.md \
+# 2. Append the repo-specific tail, if the kit has one.
+curl -fsSL https://raw.githubusercontent.com/iamthanh/lar-standards/<tag>/adoption/<repo>/AGENTS.tail.md \
   >> AGENTS.md
 
-# 3. Replace CI.
-curl -fsSL https://raw.githubusercontent.com/iamthanh/lar-standards/v4/adoption/<repo>/ci.yml \
+# 3. Replace CI, then replace <tag> in it.
+curl -fsSL https://raw.githubusercontent.com/iamthanh/lar-standards/<tag>/adoption/<repo>/ci.yml \
   > .github/workflows/ci.yml
 
 # 4. Confirm nothing drifted.
-curl -fsSL https://raw.githubusercontent.com/iamthanh/lar-standards/v4/scripts/check-drift.sh \
-  | bash -s -- --ref v4 --target .
+curl -fsSL https://raw.githubusercontent.com/iamthanh/lar-standards/<tag>/scripts/check-drift.sh \
+  | bash -s -- --ref <tag> --target .
 ```
+
+Both scripts require `--ref`; there is no default tag.
 
 `sync-standards.sh` seeds `AGENTS.md` with a "Repo-specific guidance" stub when
 the file does not exist. Step 2 appends the real tail; delete the stub heading
@@ -61,15 +59,14 @@ so the file has only one. It also creates `CLAUDE.md` as a **symlink** to
 ## This repo is public, deliberately
 
 It holds lint config, markdown standards, CI definitions and adoption notes —
-no secrets, no strategy, no market data. Being public removes two failure modes
-that cost real time to diagnose:
+no secrets, no strategy, no market data. Being public removes two failure modes:
 
 - **Reusable workflows resolve.** A private repo does not share its workflows
   with other repositories by default, and when it does not, the caller's run
   fails instantly with zero jobs — no failing step, empty log. It reads as a
   broken caller rather than a missing permission.
-- **The drift job needs no credentials**, so adopting a repo no longer depends
-  on a PAT's scope being widened in a second place.
+- **The drift job needs no credentials**, so adopting a repo does not depend on
+  a PAT's scope being widened in a second place.
 
 Keep it public. If something genuinely secret ever needs to live here, it
 belongs in the consuming repo's private tail instead.
@@ -77,35 +74,33 @@ belongs in the consuming repo's private tail instead.
 ## Prerequisite: LAR_CI_TOKEN
 
 Needed only for the **test** job, which installs the private `lar-*` packages
-pinned over `git+ssh`. `lunar-alpha-research`, `lar-probability-scoring` and
-`lar-conditions` already have it; `lar-ingestion` will need it before its first
-run installs anything private.
+pinned over `git+ssh`. A repo that depends on a private `lar-*` package needs
+the secret before its first test run.
 
 The drift job does **not** need it — `lar-standards` is public. The token is
 used there only when present, for the higher rate limit on busy runners.
 
-## Per-repo notes
+## Per-kit notes
 
-**`lar-conditions`** — the largest change of the three. It has ruff configured
-in `pyproject.toml` but nothing has ever run it, so the style gate is new in
-practice. Remove the `[tool.ruff]` and `[tool.ruff.lint]` sections from
-`pyproject.toml` when the vendored `ruff.toml` lands; two configs for one tool
-is the failure this repo set exists to end. Its CI also gains a 3.13 leg.
+**`lar-conditions`** — builds the TA-Lib C library (`needs-talib: true`),
+which apt cannot provide, and runs a 3.12/3.13 matrix because the library is
+consumed by a 3.13 application. The vendored `ruff.toml` is its only ruff
+config; `pyproject.toml` carries no `[tool.ruff]` sections.
 
-**`lar-probability-engine`** — already gated correctly. This is a lateral move
-that buys a shared definition and the drift check, nothing more. Lowest risk,
-lowest urgency.
+**`lar-probability-engine`** — calls `rust-ci.yml`: `cargo fmt`, `clippy` and
+`cargo test` block whole-repo, plus the drift check.
 
-**`lar-ingestion`** — greenfield. Its tail specifies whole-repo enforcement from
-the first commit rather than the changed-files scoping the older repos need,
-and a `src/` layout from the start.
+**`lar-ingestion`** — its tail asks for whole-repo style enforcement rather
+than the changed-files scoping `python-ci.yml` applies, and a `src/` layout.
 
-## Verified end to end
+**`lar-ui`** — calls `node-ci.yml` with `lint-scope: 'changed'` while the repo
+has ESLint errors outstanding. Switch to `'all'` when they reach zero.
 
-On `lar-probability-scoring` and `lunar-alpha-research`, `ci / standards drift`
-and `ci / style (changed files)` both pass against `lar-standards`.
+**`lar-utils`** — calls `python-ci.yml`. The vendored `ruff.toml` lists
+`lar_utils` as isort first-party, so the shared config fits it unchanged.
 
-The drift comparison was also tested against deliberate tampering — a changed
-`line-length`, an edited line inside the shared block, and a deleted
-`mypy.ini` — and fails on each. It is a guard that actually guards, not one that
-passes because it never looked.
+## What the drift check catches
+
+`check-drift.sh` fails on a changed `line-length` in `ruff.toml`, an edited
+line inside the shared block, a deleted `mypy.ini` and a `CLAUDE.md` that is a
+real file, and passes on an untouched copy.
