@@ -93,12 +93,13 @@ Two configs for one tool is the failure mode this repo exists to end.
 ## Changing a standard
 
 1. Edit here. Never edit a vendored copy — the drift job will fail it.
-2. Cut a tag (`v5`, `v6`, ...). Consuming repos pin to the tag.
+2. Cut the next tag: one more than the highest `vN`. Consuming repos pin to the
+   tag.
 3. Run `scripts/sync-standards.sh --ref <tag>` in each consumer and commit.
 
-Moving the current tag is allowed for additive, non-breaking changes. Anything
-that turns previously-passing code red gets a new major tag so repos can adopt
-on their own schedule.
+**Tags are never moved.** Every change, however small, is a new `vN`, so a pin
+always means the same files. Each consumer moves its pin to the new tag in its
+own commit, on its own schedule.
 
 **The current tag is the highest `vN` tag**:
 

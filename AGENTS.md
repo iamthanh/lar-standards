@@ -232,7 +232,7 @@ from running the candidate ruleset against all three Python repos and counting
 what survived `ruff format` and `ruff check --fix`. A rule whose blast radius
 has not been measured does not go in the `select` list.
 
-**Backwards compatibility**: moving the current tag is fine for additive
-changes. Anything that turns previously-passing code red needs a new major tag.
-The current tag is the highest `vN` tag; see "Changing a standard" in
+**Tags are never moved**: every change is a new `vN`, so a pin always means
+the same files, and each consumer moves its pin in its own commit. The current
+tag is the highest `vN` tag; see "Changing a standard" in
 `README.md`.
